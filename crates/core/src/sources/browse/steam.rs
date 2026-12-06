@@ -110,7 +110,7 @@ fn ranking(sort: Sort, words: bool) -> (u32, Option<u8>) {
     match sort {
         Sort::Relevance if words => (query_type::TEXT, None),
         Sort::Relevance => (query_type::BY_VOTE, None),
-        Sort::Trending { days } => (query_type::TREND, Some(days.clamp(1, 7))),
+        Sort::Trending { days } => (query_type::TREND, Some(days.clamp(1, 90))),
         Sort::MostSubscribed => (query_type::MOST_SUBSCRIBED, None),
         Sort::MostRecent => (query_type::NEWEST, None),
         Sort::LastUpdated => (query_type::LAST_UPDATED, None),
@@ -365,6 +365,8 @@ impl Browse for Steam {
             Sort::Relevance,
             Sort::Trending { days: 1 },
             Sort::Trending { days: 7 },
+            Sort::Trending { days: 30 },
+            Sort::Trending { days: 90 },
             Sort::MostSubscribed,
             Sort::MostRecent,
             Sort::LastUpdated,
@@ -670,6 +672,15 @@ mod tests {
                 assert_eq!(has, wanted, "{args}");
             }
         }
+    }
+
+    #[test]
+    fn trending_windows_of_a_month_and_three_months_reach_steam_unclamped() {
+        assert_eq!(ranking(Sort::Trending { days: 1 }, false).1, Some(1));
+        assert_eq!(ranking(Sort::Trending { days: 7 }, false).1, Some(7));
+        assert_eq!(ranking(Sort::Trending { days: 30 }, false).1, Some(30));
+        assert_eq!(ranking(Sort::Trending { days: 90 }, false).1, Some(90));
+        assert_eq!(ranking(Sort::Trending { days: 200 }, false).1, Some(90));
     }
 
     #[test]

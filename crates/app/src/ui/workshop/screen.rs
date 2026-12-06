@@ -156,6 +156,7 @@ impl Workshop {
             .iter()
             .map(|offer| (offer.id, put(&offer.label), offer.chosen))
             .collect();
+        let key_mode = self.key_mode;
         Btn::new("workshop-sort", self.sort_label.clone())
             .icon("arrow-up-down")
             .tip(put(&say!("Sort the results")))
@@ -172,7 +173,27 @@ impl Workshop {
                             false => item.into(),
                         }
                     })
-                    .collect();
+                    .collect::<Vec<Entry>>();
+                let mut entries = entries;
+                if !key_mode {
+                    entries.push(Entry::Line);
+                    entries.push(Entry::Note(
+                        put(&say!(
+                            "With a Steam API key: trending today, this week, this month and the last 3 months"
+                        ))
+                        .into(),
+                    ));
+                    entries.push(
+                        Entry::item(put(&say!("Add a key in Settings")), |_, cx| {
+                            crate::ui::navigate::go(
+                                crate::ui::navigate::Go::Section(crate::ui::section::Section::Settings),
+                                cx,
+                            )
+                        })
+                        .icon("settings")
+                        .into(),
+                    );
+                }
                 menu::open(below, entries, window, cx);
             })
     }

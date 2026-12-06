@@ -314,6 +314,7 @@ pub mod flag {
     pub const IN_SEARCH: u16 = 512;
     pub const OUTDATED: u16 = 1024;
     pub const NAME_DUPLICATE: u16 = 2048;
+    pub const REPLACED: u16 = 4096;
 }
 
 impl GroupedList {

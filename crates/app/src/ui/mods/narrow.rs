@@ -85,6 +85,7 @@ impl Mods {
             put(&say!("Possible duplicates by name")),
             "is:name-duplicate".into(),
         ));
+        entries.push(item(put(&say!("Has a replacement")), "is:replaced".into()));
         entries.push(item(put(&say!("From the Workshop")), WORKSHOP.into()));
         entries.push(item(put(&say!("In the game's Mods folder")), LOCAL.into()));
         entries.push(Entry::Title(put(&say!("Hide")).into()));
