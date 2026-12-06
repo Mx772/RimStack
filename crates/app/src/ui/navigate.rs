@@ -16,6 +16,8 @@ pub enum Go {
     StartHints,
     Distrust(ModId),
     SearchedInMods,
+    /// The mods list narrowed to the mods that have a replacement.
+    ReplacedInMods,
     FindBroken,
     Browse(String),
     Subscribe(String),

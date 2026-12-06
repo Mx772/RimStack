@@ -3,11 +3,13 @@ use rimstack_core::say;
 use rimstack_core::sources::browse::Sort;
 use serde::Serialize;
 
-/// Steam keeps Trending for a window of 1 to 7 days.
-const SORTS: [(&str, Sort); 6] = [
+/// Steam ranks Trending over a day, a week, a month (8 to 30 days) or 90 days.
+const SORTS: [(&str, Sort); 8] = [
     ("relevance", Sort::Relevance),
     ("trending1", Sort::Trending { days: 1 }),
     ("trending7", Sort::Trending { days: 7 }),
+    ("trending30", Sort::Trending { days: 30 }),
+    ("trending90", Sort::Trending { days: 90 }),
     ("subscribed", Sort::MostSubscribed),
     ("recent", Sort::MostRecent),
     ("updated", Sort::LastUpdated),
@@ -41,6 +43,8 @@ fn label(sort: Sort, words: bool) -> Sentence {
         Sort::Relevance if words => say!("Best match"),
         Sort::Relevance => say!("Most popular"),
         Sort::Trending { days: 1 } => say!("Trending today"),
+        Sort::Trending { days: 8..=30 } => say!("Popular this month"),
+        Sort::Trending { days: 31.. } => say!("Popular in the last 3 months"),
         Sort::Trending { .. } => say!("Trending this week"),
         Sort::MostSubscribed => say!("Most subscribed"),
         Sort::MostRecent => say!("Newest"),
@@ -92,6 +96,8 @@ mod tests {
         }
         assert_eq!(sort_of("nonsense"), Sort::Relevance);
         assert_eq!(sort_of("trending7"), Sort::Trending { days: 7 });
+        assert_eq!(sort_of("trending30"), Sort::Trending { days: 30 });
+        assert_eq!(sort_of("trending90"), Sort::Trending { days: 90 });
     }
 
     #[test]

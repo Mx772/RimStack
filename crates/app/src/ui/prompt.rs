@@ -78,7 +78,9 @@ pub(super) fn ask_unsubscribe(mut question: Question, window: &mut Window, cx: &
     let app = super::app(cx);
     let skip = Switch::SkipUnsubscribeConfirmation;
     if app.settings().switch(skip) {
-        (question.run)(window, cx);
+        // Deferred: the caller is usually inside its own entity's update, and `run` updates
+        // that entity again, which gpui refuses with a panic.
+        window.defer(cx, move |window, cx| (question.run)(window, cx));
         return;
     }
     let checked = std::rc::Rc::new(std::cell::Cell::new(false));

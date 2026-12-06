@@ -457,6 +457,8 @@ impl LoadOrder {
         name_duplicates: &HashSet<ModId>,
     ) -> Vec<u16> {
         let in_conflict = self.in_conflict(app);
+        let replacements = app.replacements();
+        let replacements_ignored = app.replacements_ignored();
         let behind = app.behind().reading();
         let mut copies: HashMap<String, usize> = HashMap::new();
         for key in library.installed.iter().filter_map(|m| m.key()) {
@@ -518,6 +520,14 @@ impl LoadOrder {
                 (
                     m.installed.is_some_and(|id| name_duplicates.contains(&id)),
                     flag::NAME_DUPLICATE,
+                ),
+                (
+                    installed.is_some_and(|i| {
+                        i.source == Source::Workshop
+                            && replacements.contains_key(&i.folder)
+                            && !replacements_ignored.contains(&i.folder)
+                    }),
+                    flag::REPLACED,
                 ),
                 (
                     installed.is_some_and(|i| seen.is_new(&i.path.to_string_lossy())),

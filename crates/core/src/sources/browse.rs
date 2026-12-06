@@ -18,7 +18,7 @@ use std::sync::Arc;
 pub enum Sort {
     #[default]
     Relevance,
-    /// Steam keeps a window of 1 to 7 days.
+    /// Steam ranks over a window of 1 day, 7 days, 8 to 30 days (all the same) or 90 days.
     Trending {
         days: u8,
     },
